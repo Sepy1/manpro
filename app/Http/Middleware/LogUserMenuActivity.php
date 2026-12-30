@@ -77,6 +77,8 @@ class LogUserMenuActivity
             'admin.manajemen-vendor.index' => 'Manajemen Vendor',
             'admin.manajemen-divisi.index' => 'Manajemen Divisi',
             'admin.manajemen-user.index' => 'Manajemen User',
+            'admin.incident-reports.index' => 'Insiden Report Form',
+            'admin.incident-categories.index' => 'Kategori Insiden',
             'dashboard' => 'Dashboard',
             'profile.edit' => 'Profile',
             default => Str::title(str_replace(['.', '-'], ' ', $routeName)),

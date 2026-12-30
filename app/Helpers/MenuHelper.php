@@ -76,6 +76,14 @@ class MenuHelper
 
         if ($role === 'admin') {
             $items[] = [
+                'icon' => 'forms',
+                'name' => 'Insiden Manajemen',
+                'subItems' => [
+                    ['name' => 'Insiden Report Form', 'path' => '/admin/incident-reports'],
+                    ['name' => 'Kategori Insiden', 'path' => '/admin/incident-categories'],
+                ],
+            ];
+            $items[] = [
                 'icon' => 'authentication',
                 'name' => 'Manajemen VPN',
                 'subItems' => [

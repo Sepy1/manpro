@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Exports\UserAccessLogsExport;
 use App\Http\Controllers\Controller;
 use App\Models\UserAccessLog;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\Response;
 
 class UserAccessLogController extends Controller
 {
@@ -43,6 +45,22 @@ class UserAccessLogController extends Controller
         $filename = 'log-akses-user-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new UserAccessLogsExport($this->filteredQuery($filters)), $filename);
+    }
+
+    public function exportPdf(Request $request): Response
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $filters = $this->validateFilters($request);
+        $logs = $this->filteredQuery($filters)
+            ->orderByDesc('event_date')->orderByDesc('event_clock')->orderByDesc('id')->get();
+        $pdf = Pdf::loadView('pages.dashboard.log-access-user-pdf', [
+            'logs' => $logs,
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('log-akses-user-'.now()->format('Ymd-His').'.pdf');
     }
 
     public function destroy(UserAccessLog $accessLog): RedirectResponse

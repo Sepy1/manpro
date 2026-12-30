@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\DcDrcDeviceController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\ExternCrApiKeyController;
 use App\Http\Controllers\Admin\ExternCrController;
+use App\Http\Controllers\Admin\IncidentReportController;
+use App\Http\Controllers\Admin\IncidentCategoryController;
 use App\Http\Controllers\Admin\KantorController;
 use App\Http\Controllers\Admin\KasKantorController;
 use App\Http\Controllers\Admin\LivestreamPlayerController;
@@ -123,6 +125,9 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified', 'menu.activity'])->name('dashboard');
 
 Route::middleware(['auth', 'verified', 'admin.2fa', 'vendor.network.only', 'menu.activity'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('incident-reports/{incidentReport}/evidence', [IncidentReportController::class, 'evidence'])->name('incident-reports.evidence');
+    Route::resource('incident-reports', IncidentReportController::class)->except('show');
+    Route::resource('incident-categories', IncidentCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/dashboard', [ProjectController::class, 'dashboard'])->name('dashboard');
     Route::get('/map', [NetworkMapController::class, 'index'])->name('map.index');
     Route::get('/map/status', [NetworkMapController::class, 'status'])->name('map.status');
@@ -201,6 +206,7 @@ Route::middleware(['auth', 'verified', 'admin.2fa', 'vendor.network.only', 'menu
     Route::delete('/log-security/{securityLog}', [SecurityLogController::class, 'destroy'])->name('log-security.destroy');
     Route::get('/log-access-user', [UserAccessLogController::class, 'index'])->name('log-access-user.index');
     Route::get('/log-access-user/export', [UserAccessLogController::class, 'export'])->name('log-access-user.export');
+    Route::get('/log-access-user/export-pdf', [UserAccessLogController::class, 'exportPdf'])->name('log-access-user.export-pdf');
     Route::delete('/log-access-user/{accessLog}', [UserAccessLogController::class, 'destroy'])->name('log-access-user.destroy');
     Route::get('/aset-ti/statistik-server', [ServerStatisticsController::class, 'index'])->name('aset-ti.server-statistics.index');
     Route::get('/aset-ti/statistik-server/device/{device}/sensor/{metric}', [ServerStatisticsController::class, 'sensor'])->name('aset-ti.server-statistics.sensor');

@@ -84,7 +84,7 @@ it('lets admins view filter and delete user access logs', function () {
 
     $this->actingAs(User::factory()->admin()->create())
         ->get('/admin/log-access-user?keyword=admin&status=success&device=FortiGate-200F')
-        ->assertOk()->assertSee('Log Akses User')->assertSee('192.176.1.201')->assertSee('Export Excel');
+        ->assertOk()->assertSee('Log Akses User')->assertSee('192.176.1.201')->assertSee('Export Excel')->assertSee('Export PDF');
 
     $this->delete(route('admin.log-access-user.destroy', $log))->assertRedirect(route('admin.log-access-user.index'));
     $this->assertDatabaseMissing('user_access_logs', ['id' => $log->id]);
@@ -118,11 +118,30 @@ it('exports user access logs matching the selected filters', function () {
     $this->travelBack();
 });
 
+it('downloads a PDF of filtered user access logs', function () {
+    UserAccessLog::query()->create([
+        ...array_diff_key(userAccessLogPayload(), ['date' => true, 'time' => true]),
+        'event_date' => '2026-11-03', 'event_clock' => '16:11:15',
+    ]);
+    UserAccessLog::query()->create([
+        ...array_diff_key(userAccessLogPayload(['device_name' => 'Branch']), ['date' => true, 'time' => true]),
+        'event_date' => '2026-11-03', 'event_clock' => '16:12:15',
+    ]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/admin/log-access-user/export-pdf?device=FortiGate-200F')
+        ->assertOk()->assertHeader('content-type', 'application/pdf')
+        ->assertDownload();
+
+    $this->assertEquals(1, UserAccessLog::where('device_name', 'FortiGate-200F')->count());
+});
+
 it('restricts the user access log page to admins', function () {
     $this->actingAs(User::factory()->create(['role' => 'officer']));
 
     $this->get('/admin/log-access-user')->assertForbidden();
     $this->get('/admin/log-access-user/export')->assertForbidden();
+    $this->get('/admin/log-access-user/export-pdf')->assertForbidden();
 });
 
 it('records OpenVPN login and logout once in user access logs', function () {

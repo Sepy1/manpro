@@ -36,13 +36,15 @@
             <div class="hidden xl:block"></div>
             <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">Dari <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="h-10 min-w-0 flex-1 rounded-lg border border-gray-300 bg-transparent px-2 dark:border-gray-700" /></label>
             <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">Sampai <input type="date" name="date_until" value="{{ $filters['date_until'] }}" class="h-10 min-w-0 flex-1 rounded-lg border border-gray-300 bg-transparent px-2 dark:border-gray-700" /></label>
-            <div class="flex gap-2 sm:col-span-2">
+            <div class="flex flex-wrap gap-2 sm:col-span-2">
                 <button class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">Filter</button>
                 <a href="{{ route('admin.log-access-user.index') }}" class="inline-flex h-10 items-center rounded-lg border border-gray-300 px-4 text-sm text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300">Reset</a>
                 <a x-ref="exportLink" data-filter-export href="{{ route('admin.log-access-user.export', request()->query()) }}"
                     class="inline-flex h-10 items-center rounded-lg border border-green-600 px-4 text-sm font-medium text-green-700 transition hover:bg-green-50 dark:text-green-300 dark:hover:bg-green-900/20">
                     Export Excel
                 </a>
+                <a x-ref="pdfLink" data-filter-pdf href="{{ route('admin.log-access-user.export-pdf', request()->query()) }}"
+                    class="inline-flex h-10 items-center rounded-lg border border-red-600 px-4 text-sm font-medium text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-900/20">Export PDF</a>
             </div>
         </form>
 
